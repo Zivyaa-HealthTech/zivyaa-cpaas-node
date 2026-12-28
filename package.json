@@ -1,0 +1,13 @@
+{
+  "name": "@zivyaa/cpaas",
+  "version": "0.1.0",
+  "description": "Zivyaa CPaaS for Node.js: email and WhatsApp from your own server",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts", "api.js", "api.d.ts"],
+  "engines": { "node": ">=20.3" },
+  "sideEffects": false,
+  "homepage": "https://cpaas.zivyaa.in/docs",
+  "license": "MIT"
+}
