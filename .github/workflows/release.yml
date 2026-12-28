@@ -1,0 +1,27 @@
+# Copied to Zivyaa-HealthTech/zivyaa-cpaas-node as .github/workflows/release.yml by scripts/sdks-mirror.sh.
+# A tag vX.Y.Z publishes @zivyaa/cpaas X.Y.Z to npm by trusted publishing (docs.npmjs.com/trusted-publishers): GitHub's
+# OIDC token, no npm token kept anywhere, provenance by itself. The package's settings on npmjs.com name this repository,
+# this file and the environment "npm".
+name: release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install -g npm@^11.5.1
+      - name: the tag is the package's version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm publish
