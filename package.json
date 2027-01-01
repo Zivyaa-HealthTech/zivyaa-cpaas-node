@@ -1,6 +1,6 @@
 {
   "name": "@zivyaa/cpaas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zivyaa CPaaS for Node.js: email and WhatsApp from your own server",
   "type": "module",
   "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },

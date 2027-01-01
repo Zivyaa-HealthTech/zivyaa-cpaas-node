@@ -6,7 +6,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { resources } from './api.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 /** A longer wait than this is yours to decide on: the refusal is given to you, with `retryAfter`. */
 const LONGEST_WAIT = 60;
 
