@@ -58,7 +58,7 @@ export type Suppression = {
 export type Webhook = {
   id: string;
   url: string;
-  events: Array<"email.accepted" | "email.sent" | "email.delivered" | "email.delayed" | "email.bounced" | "email.complained" | "email.rejected" | "email.failed" | "email.unsubscribed" | "email.resubscribed" | "email.suppressed" | "email.cancelled" | "whatsapp.message.queued" | "whatsapp.message.held" | "whatsapp.message.sent" | "whatsapp.message.delivered" | "whatsapp.message.read" | "whatsapp.message.failed" | "whatsapp.message.received" | "whatsapp.template.status_changed" | "whatsapp.template.category_changed" | "whatsapp.template.quality_changed" | "whatsapp.number.quality_changed" | "whatsapp.account.limit_changed" | "whatsapp.account.restricted" | "whatsapp.contact.opted_out" | "whatsapp.contact.opted_in" | "whatsapp.flow.status_changed" | "whatsapp.flow.alert" | "whatsapp.flow.completed" | "whatsapp.call.permission_updated" | "whatsapp.order.updated" | "whatsapp.payment.updated" | "whatsapp.payment_configuration.updated" | "whatsapp.cart.received" | "verify.approved" | "domain.verified" | "domain.failed" | "credit.low" | "plan.used" | "account.live" | "account.warning" | "account.paused" | "account.resumed">;
+  events: Array<"email.accepted" | "email.sent" | "email.delivered" | "email.delayed" | "email.bounced" | "email.complained" | "email.rejected" | "email.failed" | "email.unsubscribed" | "email.resubscribed" | "email.suppressed" | "email.cancelled" | "whatsapp.message.queued" | "whatsapp.message.held" | "whatsapp.message.sent" | "whatsapp.message.delivered" | "whatsapp.message.read" | "whatsapp.message.failed" | "whatsapp.message.received" | "whatsapp.template.status_changed" | "whatsapp.template.category_changed" | "whatsapp.template.quality_changed" | "whatsapp.number.quality_changed" | "whatsapp.account.limit_changed" | "whatsapp.account.restricted" | "whatsapp.account.problem" | "whatsapp.account.recovered" | "whatsapp.contact.opted_out" | "whatsapp.contact.opted_in" | "whatsapp.flow.status_changed" | "whatsapp.flow.alert" | "whatsapp.flow.completed" | "whatsapp.call.permission_updated" | "whatsapp.order.updated" | "whatsapp.payment.updated" | "whatsapp.payment_configuration.updated" | "whatsapp.cart.received" | "verify.approved" | "domain.verified" | "domain.failed" | "credit.low" | "plan.used" | "account.live" | "account.warning" | "account.paused" | "account.resumed">;
   active: boolean;
   disabled_reason: string | null;
   old_secret_until: string | null;
@@ -419,7 +419,7 @@ export type WhatsappSend = {
   /** The person: their number as +<country><number>, or their WhatsApp user id. */
   to: string;
   /** What it is; the part of the same name carries it. */
-  type: "text" | "template" | "image" | "video" | "document" | "audio" | "flow" | "call_permission" | "order" | "product" | "product_list" | "catalog";
+  type: "text" | "template" | "image" | "video" | "document" | "audio" | "flow" | "call_permission" | "order" | "product" | "product_list" | "catalog" | "location" | "contacts" | "reaction" | "sticker" | "cta_url" | "location_request" | "address";
   /** Words you write freely. */
   text?: {
     /** The words. */
@@ -567,6 +567,113 @@ export type WhatsappSend = {
       /** Its products, by retailer id. */
       items: string[];
     }[];
+  };
+  /** A place on the map. Only within 24 hours of the person’s last message. */
+  location?: {
+    /** North of the equator is positive (Lucknow: 26.8467). */
+    latitude: number;
+    /** East of Greenwich is positive (Lucknow: 80.9462). */
+    longitude: number;
+    /** The place’s name. */
+    name?: string;
+    /** Its address. */
+    address?: string;
+  };
+  /** Contact cards the person can save. Only within 24 hours of the person’s last message. */
+  contacts?: {
+    /** 1 to 10 cards. */
+    cards: Array<{
+      /** The name as the person should see it. */
+      name: string;
+      /** First name. */
+      first_name?: string;
+      /** Last name. */
+      last_name?: string;
+      /** Their phone numbers. */
+      phones?: Array<{
+        /** Best as +<country><number>. */
+        phone: string;
+        /** What kind it is (Meta’s words). */
+        type?: "CELL" | "MAIN" | "IPHONE" | "HOME" | "WORK";
+      }>;
+      /** Their email addresses. */
+      emails?: Array<{
+        /** An email address. */
+        email: string;
+        /** What kind it is (Meta’s words). */
+        type?: "HOME" | "WORK";
+      }>;
+      /** Where they work. */
+      company?: string;
+      /** Their job. */
+      title?: string;
+      /** Their web addresses. */
+      urls?: string[];
+      /** Their birthday, YYYY-MM-DD. */
+      birthday?: string;
+    }>;
+  };
+  /** An emoji on a message, as people react in WhatsApp. Only within 24 hours of the person’s last message. */
+  reaction?: {
+    /** A message of this chat, yours or theirs: its `id`, or Meta’s wamid. At most 30 days old (Meta). */
+    message_id: string;
+    /** One emoji; "" takes your reaction away. */
+    emoji: string;
+  };
+  /** A sticker. Only within 24 hours of the person’s last message. */
+  sticker?: {
+    /** An https link to a WebP sticker, 512 × 512: up to 100 KB, or 500 KB when it moves (Meta). */
+    link: string;
+  };
+  /** A message with one button that opens a link — the long link stays hidden behind the button. Only within 24 hours of the person’s last message. */
+  cta_url?: {
+    /** The words above the button. */
+    body: string;
+    /** The button’s words (Meta: 20). */
+    button: string;
+    /** The https link the button opens. */
+    url: string;
+    /** Above the words: words, or a file by its link. */
+    header?: string | Record<string, unknown>;
+    /** Small words under it. */
+    footer?: string;
+  };
+  /** Asks the person to send their location (a "Send location" button). It comes back as a message of type `location`. Only within 24 hours of the person’s last message. */
+  location_request?: {
+    /** Why you ask for it. */
+    body: string;
+  };
+  /** Meta’s delivery address form, for people in India (+91): what they fill in comes back as the message’s `address`. Only within 24 hours of the person’s last message. */
+  address?: {
+    /** Why you ask for it. */
+    body: string;
+    /** India: the only country of Meta’s form here. */
+    country?: "IN";
+    /** What the form shows filled in already, when you know it. */
+    values?: {
+      /** Shown filled in. */
+      name?: string;
+      /** Shown filled in. */
+      phone_number?: string;
+      /** A 6-digit PIN code. */
+      in_pin_code?: string;
+      /** Shown filled in. */
+      house_number?: string;
+      /** Shown filled in. */
+      floor_number?: string;
+      /** Shown filled in. */
+      tower_number?: string;
+      /** Shown filled in. */
+      building_name?: string;
+      /** Shown filled in. */
+      address?: string;
+      /** Shown filled in. */
+      landmark_area?: string;
+      /** Shown filled in. */
+      city?: string;
+      /** Shown filled in. */
+      state?: string;
+    };
   };
   /** Your whole catalogue, the one connected to the number’s WhatsApp account (Meta’s catalog message; the number must show its catalogue). Only within 24 hours of the person’s last message; at any time, a template with a View catalog button. */
   catalog?: {
@@ -807,7 +914,42 @@ export type WhatsappMessage = {
   error?: {
     code: string | null;
     message: string;
+    reason: string;
+    fix: string;
+    who: "you" | "recipient" | "meta";
+    scope: "message" | "account";
   };
+  /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+  location?: {
+    latitude?: number;
+    longitude?: number;
+    name?: string | null;
+    address?: string | null;
+    map?: string | null;
+  };
+  /** Contact cards the person sent. */
+  contacts?: Array<{
+    name?: string;
+    phones?: Array<{
+      phone?: string;
+      wa_id?: string | null;
+      type?: string | null;
+    }>;
+    emails?: Array<{
+      email?: string;
+      type?: string | null;
+    }>;
+    company?: string | null;
+    title?: string | null;
+  }>;
+  /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+  reaction?: {
+    message_id?: string | null;
+    wamid?: string | null;
+    emoji?: string;
+  };
+  /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+  address?: Record<string, string>;
   /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
   pricing?: {
     category?: string | null;
@@ -892,7 +1034,7 @@ export type FieldError = {
 };
 export type Refused = {
   error: {
-    code: "invalid_request" | "invalid_key" | "no_credit" | "scope_missing" | "key_not_usable" | "channel_not_enabled" | "whatsapp_number_not_yours" | "ip_not_allowed" | "domain_not_proven" | "bulk_not_ready" | "sandbox" | "sending_not_open" | "account_paused" | "not_found" | "conflict" | "suppression_locked" | "not_scheduled" | "request_in_progress" | "too_large" | "not_json" | "address_stopped" | "outside_window" | "no_opt_in" | "template_not_approved" | "flow_not_published" | "payment_not_ready" | "catalog_not_connected" | "order_exists" | "order_not_moved" | "idempotency_key_reused" | "limit_reached" | "too_many_requests" | "server_error" | "not_ready";
+    code: "invalid_request" | "invalid_key" | "no_credit" | "scope_missing" | "key_not_usable" | "channel_not_enabled" | "whatsapp_number_not_yours" | "ip_not_allowed" | "domain_not_proven" | "bulk_not_ready" | "sandbox" | "sending_not_open" | "account_paused" | "not_found" | "conflict" | "suppression_locked" | "not_scheduled" | "request_in_progress" | "too_large" | "not_json" | "address_stopped" | "outside_window" | "no_opt_in" | "template_not_approved" | "flow_not_published" | "payment_not_ready" | "catalog_not_connected" | "reaction_not_possible" | "order_exists" | "order_not_moved" | "idempotency_key_reused" | "limit_reached" | "too_many_requests" | "server_error" | "meta_refused" | "not_ready";
     status: number;
     detail: string;
     errors?: FieldError[];
@@ -1232,7 +1374,42 @@ export type WebhookEvent =
       error?: {
         code: string | null;
         message: string;
+        reason: string;
+        fix: string;
+        who: "you" | "recipient" | "meta";
+        scope: "message" | "account";
       };
+      /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+      location?: {
+        latitude?: number;
+        longitude?: number;
+        name?: string | null;
+        address?: string | null;
+        map?: string | null;
+      };
+      /** Contact cards the person sent. */
+      contacts?: Array<{
+        name?: string;
+        phones?: Array<{
+          phone?: string;
+          wa_id?: string | null;
+          type?: string | null;
+        }>;
+        emails?: Array<{
+          email?: string;
+          type?: string | null;
+        }>;
+        company?: string | null;
+        title?: string | null;
+      }>;
+      /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+      reaction?: {
+        message_id?: string | null;
+        wamid?: string | null;
+        emoji?: string;
+      };
+      /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+      address?: Record<string, string>;
       /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
       pricing?: {
         category?: string | null;
@@ -1272,7 +1449,42 @@ export type WebhookEvent =
       error?: {
         code: string | null;
         message: string;
+        reason: string;
+        fix: string;
+        who: "you" | "recipient" | "meta";
+        scope: "message" | "account";
       };
+      /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+      location?: {
+        latitude?: number;
+        longitude?: number;
+        name?: string | null;
+        address?: string | null;
+        map?: string | null;
+      };
+      /** Contact cards the person sent. */
+      contacts?: Array<{
+        name?: string;
+        phones?: Array<{
+          phone?: string;
+          wa_id?: string | null;
+          type?: string | null;
+        }>;
+        emails?: Array<{
+          email?: string;
+          type?: string | null;
+        }>;
+        company?: string | null;
+        title?: string | null;
+      }>;
+      /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+      reaction?: {
+        message_id?: string | null;
+        wamid?: string | null;
+        emoji?: string;
+      };
+      /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+      address?: Record<string, string>;
       /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
       pricing?: {
         category?: string | null;
@@ -1312,7 +1524,42 @@ export type WebhookEvent =
       error?: {
         code: string | null;
         message: string;
+        reason: string;
+        fix: string;
+        who: "you" | "recipient" | "meta";
+        scope: "message" | "account";
       };
+      /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+      location?: {
+        latitude?: number;
+        longitude?: number;
+        name?: string | null;
+        address?: string | null;
+        map?: string | null;
+      };
+      /** Contact cards the person sent. */
+      contacts?: Array<{
+        name?: string;
+        phones?: Array<{
+          phone?: string;
+          wa_id?: string | null;
+          type?: string | null;
+        }>;
+        emails?: Array<{
+          email?: string;
+          type?: string | null;
+        }>;
+        company?: string | null;
+        title?: string | null;
+      }>;
+      /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+      reaction?: {
+        message_id?: string | null;
+        wamid?: string | null;
+        emoji?: string;
+      };
+      /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+      address?: Record<string, string>;
       /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
       pricing?: {
         category?: string | null;
@@ -1352,7 +1599,42 @@ export type WebhookEvent =
       error?: {
         code: string | null;
         message: string;
+        reason: string;
+        fix: string;
+        who: "you" | "recipient" | "meta";
+        scope: "message" | "account";
       };
+      /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+      location?: {
+        latitude?: number;
+        longitude?: number;
+        name?: string | null;
+        address?: string | null;
+        map?: string | null;
+      };
+      /** Contact cards the person sent. */
+      contacts?: Array<{
+        name?: string;
+        phones?: Array<{
+          phone?: string;
+          wa_id?: string | null;
+          type?: string | null;
+        }>;
+        emails?: Array<{
+          email?: string;
+          type?: string | null;
+        }>;
+        company?: string | null;
+        title?: string | null;
+      }>;
+      /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+      reaction?: {
+        message_id?: string | null;
+        wamid?: string | null;
+        emoji?: string;
+      };
+      /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+      address?: Record<string, string>;
       /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
       pricing?: {
         category?: string | null;
@@ -1392,7 +1674,42 @@ export type WebhookEvent =
       error?: {
         code: string | null;
         message: string;
+        reason: string;
+        fix: string;
+        who: "you" | "recipient" | "meta";
+        scope: "message" | "account";
       };
+      /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+      location?: {
+        latitude?: number;
+        longitude?: number;
+        name?: string | null;
+        address?: string | null;
+        map?: string | null;
+      };
+      /** Contact cards the person sent. */
+      contacts?: Array<{
+        name?: string;
+        phones?: Array<{
+          phone?: string;
+          wa_id?: string | null;
+          type?: string | null;
+        }>;
+        emails?: Array<{
+          email?: string;
+          type?: string | null;
+        }>;
+        company?: string | null;
+        title?: string | null;
+      }>;
+      /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+      reaction?: {
+        message_id?: string | null;
+        wamid?: string | null;
+        emoji?: string;
+      };
+      /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+      address?: Record<string, string>;
       /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
       pricing?: {
         category?: string | null;
@@ -1432,7 +1749,42 @@ export type WebhookEvent =
       error?: {
         code: string | null;
         message: string;
+        reason: string;
+        fix: string;
+        who: "you" | "recipient" | "meta";
+        scope: "message" | "account";
       };
+      /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+      location?: {
+        latitude?: number;
+        longitude?: number;
+        name?: string | null;
+        address?: string | null;
+        map?: string | null;
+      };
+      /** Contact cards the person sent. */
+      contacts?: Array<{
+        name?: string;
+        phones?: Array<{
+          phone?: string;
+          wa_id?: string | null;
+          type?: string | null;
+        }>;
+        emails?: Array<{
+          email?: string;
+          type?: string | null;
+        }>;
+        company?: string | null;
+        title?: string | null;
+      }>;
+      /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+      reaction?: {
+        message_id?: string | null;
+        wamid?: string | null;
+        emoji?: string;
+      };
+      /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+      address?: Record<string, string>;
       /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
       pricing?: {
         category?: string | null;
@@ -1472,7 +1824,42 @@ export type WebhookEvent =
       error?: {
         code: string | null;
         message: string;
+        reason: string;
+        fix: string;
+        who: "you" | "recipient" | "meta";
+        scope: "message" | "account";
       };
+      /** A place the person sent: `latitude`, `longitude`, `name`, `address`, and `map`, a link anyone can open. */
+      location?: {
+        latitude?: number;
+        longitude?: number;
+        name?: string | null;
+        address?: string | null;
+        map?: string | null;
+      };
+      /** Contact cards the person sent. */
+      contacts?: Array<{
+        name?: string;
+        phones?: Array<{
+          phone?: string;
+          wa_id?: string | null;
+          type?: string | null;
+        }>;
+        emails?: Array<{
+          email?: string;
+          type?: string | null;
+        }>;
+        company?: string | null;
+        title?: string | null;
+      }>;
+      /** A reaction: its `emoji` ("" when it was taken away) on the message `message_id` (null when that one is not known here) — Meta’s `wamid` too. */
+      reaction?: {
+        message_id?: string | null;
+        wamid?: string | null;
+        emoji?: string;
+      };
+      /** The address the person filled in your `address` form, field by field (name, phone_number, in_pin_code, house_number, address, city, state …). */
+      address?: Record<string, string>;
       /** Sent messages, once Meta has priced it: its pricing `category` and `type` (`regular` is charged; `free_customer_service`, `free_entry_point` are not). `billable` is Meta’s older word, which Meta will drop. */
       pricing?: {
         category?: string | null;
@@ -1617,6 +2004,48 @@ export type WebhookEvent =
   }
   | {
     type: "whatsapp.account.restricted";
+    timestamp: string;
+    data: {
+      /** The WhatsApp account. */
+      waba_id?: string;
+      /** With limit_changed: TIER_250, TIER_2K, TIER_10K, TIER_100K or TIER_UNLIMITED. */
+      limit?: string;
+      /** With limit_changed: people a day; -1: no limit. */
+      per_day?: number | null;
+      /** With limit_changed. */
+      previous?: string | null;
+      /** With restricted. */
+      restrictions?: Array<{
+        type: string;
+        until: string | null;
+      }>;
+      /** With restricted, when Meta says what to do. */
+      steps?: string;
+    };
+  }
+  | {
+    type: "whatsapp.account.problem";
+    timestamp: string;
+    data: {
+      /** The WhatsApp account. */
+      waba_id?: string;
+      /** With limit_changed: TIER_250, TIER_2K, TIER_10K, TIER_100K or TIER_UNLIMITED. */
+      limit?: string;
+      /** With limit_changed: people a day; -1: no limit. */
+      per_day?: number | null;
+      /** With limit_changed. */
+      previous?: string | null;
+      /** With restricted. */
+      restrictions?: Array<{
+        type: string;
+        until: string | null;
+      }>;
+      /** With restricted, when Meta says what to do. */
+      steps?: string;
+    };
+  }
+  | {
+    type: "whatsapp.account.recovered";
     timestamp: string;
     data: {
       /** The WhatsApp account. */
@@ -2115,7 +2544,7 @@ export interface Resources {
       /** A public https address. */
       url: string;
       /** What it hears of. */
-      events: Array<"email.accepted" | "email.sent" | "email.delivered" | "email.delayed" | "email.bounced" | "email.complained" | "email.rejected" | "email.failed" | "email.unsubscribed" | "email.resubscribed" | "email.suppressed" | "email.cancelled" | "whatsapp.message.queued" | "whatsapp.message.held" | "whatsapp.message.sent" | "whatsapp.message.delivered" | "whatsapp.message.read" | "whatsapp.message.failed" | "whatsapp.message.received" | "whatsapp.template.status_changed" | "whatsapp.template.category_changed" | "whatsapp.template.quality_changed" | "whatsapp.number.quality_changed" | "whatsapp.account.limit_changed" | "whatsapp.account.restricted" | "whatsapp.contact.opted_out" | "whatsapp.contact.opted_in" | "whatsapp.flow.status_changed" | "whatsapp.flow.alert" | "whatsapp.flow.completed" | "whatsapp.call.permission_updated" | "whatsapp.order.updated" | "whatsapp.payment.updated" | "whatsapp.payment_configuration.updated" | "whatsapp.cart.received" | "verify.approved" | "domain.verified" | "domain.failed" | "credit.low" | "plan.used" | "account.live" | "account.warning" | "account.paused" | "account.resumed">;
+      events: Array<"email.accepted" | "email.sent" | "email.delivered" | "email.delayed" | "email.bounced" | "email.complained" | "email.rejected" | "email.failed" | "email.unsubscribed" | "email.resubscribed" | "email.suppressed" | "email.cancelled" | "whatsapp.message.queued" | "whatsapp.message.held" | "whatsapp.message.sent" | "whatsapp.message.delivered" | "whatsapp.message.read" | "whatsapp.message.failed" | "whatsapp.message.received" | "whatsapp.template.status_changed" | "whatsapp.template.category_changed" | "whatsapp.template.quality_changed" | "whatsapp.number.quality_changed" | "whatsapp.account.limit_changed" | "whatsapp.account.restricted" | "whatsapp.account.problem" | "whatsapp.account.recovered" | "whatsapp.contact.opted_out" | "whatsapp.contact.opted_in" | "whatsapp.flow.status_changed" | "whatsapp.flow.alert" | "whatsapp.flow.completed" | "whatsapp.call.permission_updated" | "whatsapp.order.updated" | "whatsapp.payment.updated" | "whatsapp.payment_configuration.updated" | "whatsapp.cart.received" | "verify.approved" | "domain.verified" | "domain.failed" | "credit.low" | "plan.used" | "account.live" | "account.warning" | "account.paused" | "account.resumed">;
     }, options?: Options): Promise<Webhook & {
       secret: string;
     }>;
@@ -2126,7 +2555,7 @@ export interface Resources {
       /** A public https address. */
       url?: string;
       /** What it hears of. */
-      events?: Array<"email.accepted" | "email.sent" | "email.delivered" | "email.delayed" | "email.bounced" | "email.complained" | "email.rejected" | "email.failed" | "email.unsubscribed" | "email.resubscribed" | "email.suppressed" | "email.cancelled" | "whatsapp.message.queued" | "whatsapp.message.held" | "whatsapp.message.sent" | "whatsapp.message.delivered" | "whatsapp.message.read" | "whatsapp.message.failed" | "whatsapp.message.received" | "whatsapp.template.status_changed" | "whatsapp.template.category_changed" | "whatsapp.template.quality_changed" | "whatsapp.number.quality_changed" | "whatsapp.account.limit_changed" | "whatsapp.account.restricted" | "whatsapp.contact.opted_out" | "whatsapp.contact.opted_in" | "whatsapp.flow.status_changed" | "whatsapp.flow.alert" | "whatsapp.flow.completed" | "whatsapp.call.permission_updated" | "whatsapp.order.updated" | "whatsapp.payment.updated" | "whatsapp.payment_configuration.updated" | "whatsapp.cart.received" | "verify.approved" | "domain.verified" | "domain.failed" | "credit.low" | "plan.used" | "account.live" | "account.warning" | "account.paused" | "account.resumed">;
+      events?: Array<"email.accepted" | "email.sent" | "email.delivered" | "email.delayed" | "email.bounced" | "email.complained" | "email.rejected" | "email.failed" | "email.unsubscribed" | "email.resubscribed" | "email.suppressed" | "email.cancelled" | "whatsapp.message.queued" | "whatsapp.message.held" | "whatsapp.message.sent" | "whatsapp.message.delivered" | "whatsapp.message.read" | "whatsapp.message.failed" | "whatsapp.message.received" | "whatsapp.template.status_changed" | "whatsapp.template.category_changed" | "whatsapp.template.quality_changed" | "whatsapp.number.quality_changed" | "whatsapp.account.limit_changed" | "whatsapp.account.restricted" | "whatsapp.account.problem" | "whatsapp.account.recovered" | "whatsapp.contact.opted_out" | "whatsapp.contact.opted_in" | "whatsapp.flow.status_changed" | "whatsapp.flow.alert" | "whatsapp.flow.completed" | "whatsapp.call.permission_updated" | "whatsapp.order.updated" | "whatsapp.payment.updated" | "whatsapp.payment_configuration.updated" | "whatsapp.cart.received" | "verify.approved" | "domain.verified" | "domain.failed" | "credit.low" | "plan.used" | "account.live" | "account.warning" | "account.paused" | "account.resumed">;
       /** false: nothing is sent to it until it is true again. */
       active?: boolean;
     }, options?: Options): Promise<Webhook>;
@@ -2586,6 +3015,13 @@ export interface Resources {
       expires_at: string;
       mime_type: string | null;
       filename: string | null;
+    }>;
+    /** Show the person "typing…" while you write the answer. On a message the person sent, while the chat’s 24-hour window is open: Meta marks it read (blue ticks) and shows "typing…" for 25 seconds, or until your answer goes. Ask again while you still write. Not a message: nothing is kept or charged. A test key’s is checked and goes nowhere. Needs the WhatsApp permission. Permission: `cpaas.whatsapp.send`. */
+    showTyping(id: string, options?: Options): Promise<{
+      id: string;
+      typing: boolean;
+      until: string;
+      test: boolean;
     }>;
     /** Your WhatsApp numbers, as Meta rates them. The connected numbers this key may send from, each with Meta’s quality rating (`quality`: GREEN, YELLOW, RED; NA until rated) and Meta’s status of it, read from Meta every hour, and the messaging limit of its WhatsApp account — how many different people it may start chats with in 24 hours (`per_day`; -1: no limit) — with what Meta has restricted. Changes come by the `whatsapp.number.*` and `whatsapp.account.*` webhooks. Needs the logs permission. Permission: `cpaas.logs.read`. */
     listNumbers(query?: { account?: string }, options?: Options): Promise<{

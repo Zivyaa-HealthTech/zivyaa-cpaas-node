@@ -108,6 +108,7 @@ export const resources = (ask, pages) => ({
     each: (query, options) => pages('GET', `/v1/whatsapp/messages`, { query, options }, 'id'),
     get: (id, options) => ask('GET', `/v1/whatsapp/messages/${part(id)}`, { options }),
     getMedia: (id, options) => ask('GET', `/v1/whatsapp/messages/${part(id)}/media`, { options }),
+    showTyping: (id, options) => ask('POST', `/v1/whatsapp/messages/${part(id)}/typing`, { options }),
     listNumbers: (query, options) => ask('GET', `/v1/whatsapp/numbers`, { query, options }),
     listTemplates: (query, options) => ask('GET', `/v1/whatsapp/templates`, { query, options }),
     getTemplate: (id, options) => ask('GET', `/v1/whatsapp/templates/${part(id)}`, { options }),
